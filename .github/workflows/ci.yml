@@ -53,11 +53,7 @@ jobs:
       # [PÉDAGOGIE] IDENTITÉ — ce nom doit permettre de retrouver rapidement la preuve dans
       # [PÉDAGOGIE] l'interface.
       - name: Install
-        # [PÉDAGOGIE] COMMANDE — elle s'exécute dans le shell du runner et son code de sortie
-        # [PÉDAGOGIE] porte le verdict.
-        run: uv sync --extra dev
-      # [PÉDAGOGIE] IDENTITÉ — ce nom doit permettre de retrouver rapidement la preuve dans
-      # [PÉDAGOGIE] l'interface.
+        run: uv sync --frozen --extra dev
       - name: Lint
         # [PÉDAGOGIE] COMMANDE — elle s'exécute dans le shell du runner et son code de sortie
         # [PÉDAGOGIE] porte le verdict.
@@ -74,3 +70,16 @@ jobs:
         # [PÉDAGOGIE] COMMANDE — elle s'exécute dans le shell du runner et son code de sortie
         # [PÉDAGOGIE] porte le verdict.
         run: uv run pytest -q
+  build:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Build wheel
+        run: uv build
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: indusense-wheel
+          path: dist/*.whl
